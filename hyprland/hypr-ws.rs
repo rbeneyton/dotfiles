@@ -261,18 +261,31 @@ fn hyprlock_running() -> bool {
 // compositor is gone, which is the one reason to stop.
 fn watch() {
     let path = socket(".socket2.sock");
+    // hyprlock was up when an output died: losing the only output makes hyprland
+    // drop its connection, after which it either aborts or lingers disconnected
+    // spinning a core, so it is replaced unconditionally once an output is back.
+    // killing it cannot unlock (ext-session-lock keeps the session locked) and the
+    // new one takes over thanks to misc:allow_session_lock_restore
+    let mut relock = false;
     while std::fs::exists(&path).unwrap_or(false) {
         if let Ok(events) = UnixStream::connect(&path) {
             let _ = std::panic::catch_unwind(sync_decades);
             for line in BufReader::new(events).lines() {
                 let Ok(line) = line else { break };
-                let _ = std::panic::catch_unwind(|| {
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     if line.starts_with("monitoradded>>") {
                         // let hyprland finish assigning the new output a workspace
                         std::thread::sleep(std::time::Duration::from_millis(100));
                         sync_decades();
+                        if std::mem::take(&mut relock) {
+                            let _ = std::process::Command::new("pkill")
+                                .args(["-KILL", "-x", "hyprlock"])
+                                .status();
+                            std::thread::sleep(std::time::Duration::from_millis(200));
+                            request("dispatch exec hyprlock");
+                        }
                     } else if line.starts_with("monitorremoved>>") {
-                        let locked = hyprlock_running();
+                        relock |= hyprlock_running();
                         // let hyprland finish reassigning the dead monitor's workspaces
                         std::thread::sleep(std::time::Duration::from_millis(100));
                         adopt_orphans();
@@ -286,17 +299,8 @@ fn watch() {
                         }
                         std::thread::sleep(std::time::Duration::from_millis(200));
                         request("[[BATCH]]dispatch exec waybar;dispatch exec hyprpaper");
-                        // hyprland may also drop hyprlock's connection, leaving the
-                        // session locked with no locker; relaunching it relies on
-                        // misc:allow_session_lock_restore
-                        if locked {
-                            std::thread::sleep(std::time::Duration::from_secs(1));
-                            if !hyprlock_running() {
-                                request("dispatch exec hyprlock");
-                            }
-                        }
                     }
-                });
+                }));
             }
         }
         std::thread::sleep(std::time::Duration::from_secs(1));
