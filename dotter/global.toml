@@ -246,6 +246,10 @@ rio_font_size = 10
 "claude/CLAUDE.md" = "~/.claude/CLAUDE.md"
 "claude/statusline.sh" = "~/.claude/statusline.sh"
 
+# wireplumber (opt-in per machine, needs wireplumber_spdif_card variable)
+[wireplumber.files]
+"wireplumber/spdif-only.conf" = "~/.config/wireplumber/wireplumber.conf.d/50-spdif-only.conf"
+
 # dummy "flag only" packages
 [bluetooth.variables]
 [laptop.variables]

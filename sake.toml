@@ -6,6 +6,7 @@ packages = [
     "build_gdb",
     "build_llvm",
     "noscreenlock",
+    "wireplumber",
 ]
 
 [variables]
@@ -15,5 +16,6 @@ gtk_font_size = "12"
 awesome_height = "30"
 alacritty_font_size = 14
 rio_font_size = 14
+wireplumber_spdif_card = "pci-0000_00_1b.0"
 
 # vim: filetype=cfg
