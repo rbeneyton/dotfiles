@@ -184,9 +184,11 @@ alias clang-format-nvim $HOME/.local/share/nvim/mason/packages/clang-format/venv
 
 function mkcd
     command mkdir -p $argv
-    if test $status = 0
-        cd $argv
-    end
+    and cd $argv
+end
+function rmmkcd
+    command rm -rf $argv
+    and mkcd $argv
 end
 
 abbr f fd
