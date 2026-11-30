@@ -16,6 +16,7 @@ gtk_font_size = "12"
 awesome_height = "30"
 alacritty_font_size = 14
 rio_font_size = 14
+cargo_jobs = 6 # only 11 GB RAM (8 cores)
 wireplumber_spdif_card = "pci-0000_00_1b.0"
 
 # vim: filetype=cfg
